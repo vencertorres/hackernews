@@ -21,7 +21,7 @@ function Comment({ comment }: { comment: Comment }) {
     setIsExpanded(!isExpanded);
   }
 
-  if (comment.dead || comment.dead) {
+  if (comment.dead || comment.deleted) {
     return null;
   }
 
