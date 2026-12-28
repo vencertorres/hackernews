@@ -1,10 +1,10 @@
 import { Redirect, Route, Router, Switch } from "wouter";
 import { useHashLocation } from "wouter/use-hash-location";
-import ErrorPage from "./components/Error";
+import ErrorPage from "./components/NotFound";
 import Navigation from "./components/Navigation";
-import Item from "./item/Item";
-import Stories from "./stories/Stories";
-import User from "./user/User";
+import Item from "./pages/item/Item";
+import Stories from "./pages/stories/Stories";
+import User from "./pages/user/User";
 import "./App.css";
 
 export default function App() {

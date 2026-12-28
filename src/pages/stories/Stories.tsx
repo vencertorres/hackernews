@@ -1,8 +1,8 @@
 import { Link } from "wouter";
-import Error from "../components/Error";
-import useFetch from "../hooks/use-fetch";
+import Error from "../../components/NotFound";
+import useFetch from "../../hooks/use-fetch";
 import Story from "./Story";
-import Spinner from "../components/Spinner";
+import Spinner from "../../components/Spinner";
 
 export default function Stories({
   stories,
