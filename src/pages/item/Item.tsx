@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import Error from "../../components/NotFound";
+import NotFound from "../../components/NotFound";
 import Spinner from "../../components/Spinner";
 import useFetch from "../../hooks/use-fetch";
 import Comment from "./Comment";
@@ -23,7 +23,7 @@ interface Item {
 export default function Item({ id }: { id: string }) {
   const { data: item, error } = useFetch<Item>(`/item/${id}`);
 
-  if (error) return <Error />;
+  if (error) return <NotFound />;
   if (!item) return <Spinner />;
 
   return (
@@ -47,17 +47,13 @@ export default function Item({ id }: { id: string }) {
           ) : (
             <p className={styles.meta}>
               {item.points} {item.points === 1 ? "point " : "points "}
-              by <Link href={`/user/${item.user}`}>{item.user}</Link>{" "}
-              {item.time_ago}
+              by <Link href={`/user/${item.user}`}>{item.user}</Link> {item.time_ago}
             </p>
           )}
         </header>
 
         {item.content && (
-          <div
-            dangerouslySetInnerHTML={{ __html: item.content }}
-            className={styles.content}
-          />
+          <div dangerouslySetInnerHTML={{ __html: item.content }} className={styles.content} />
         )}
       </div>
 

@@ -1,4 +1,4 @@
-import Error from "../../components/NotFound";
+import NotFound from "../../components/NotFound";
 import Spinner from "../../components/Spinner";
 import useFetch from "../../hooks/use-fetch";
 import styles from "./User.module.css";
@@ -14,7 +14,7 @@ interface User {
 export default function User({ username }: { username: string }) {
   const { data: user, error } = useFetch<User>(`/user/${username}`);
 
-  if (error) return <Error />;
+  if (error) return <NotFound />;
   if (!user) return <Spinner />;
 
   return (
@@ -24,22 +24,11 @@ export default function User({ username }: { username: string }) {
       <p>created: {user.created}</p>
       <p>karma: {user.karma}</p>
       {user.about && (
-        <div
-          dangerouslySetInnerHTML={{ __html: user.about }}
-          className={styles.about}
-        />
+        <div dangerouslySetInnerHTML={{ __html: user.about }} className={styles.about} />
       )}
-      <a href={`https://news.ycombinator.com/submitted?id=${username}`}>
-        submissions
-      </a>{" "}
-      |{" "}
-      <a href={`https://news.ycombinator.com/threads?id=${username}`}>
-        comments
-      </a>{" "}
-      |{" "}
-      <a href={`https://news.ycombinator.com/favorites?id=${username}`}>
-        favorites
-      </a>
+      <a href={`https://news.ycombinator.com/submitted?id=${username}`}>submissions</a> |{" "}
+      <a href={`https://news.ycombinator.com/threads?id=${username}`}>comments</a> |{" "}
+      <a href={`https://news.ycombinator.com/favorites?id=${username}`}>favorites</a>
     </main>
   );
 }
