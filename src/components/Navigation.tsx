@@ -1,52 +1,23 @@
-import { Link, useRoute } from "wouter";
+import { Link } from "@tanstack/react-router";
 import styles from "./Navigation.module.css";
 
-export default function Navigation() {
-  const [_, params] = useRoute("/:stories/:page");
+const paths = ["Top", "New", "Ask", "Show", "Jobs"];
 
+export default function Navigation() {
   return (
     <nav className={styles.nav}>
       <ul className={styles.list}>
-        <li className={styles.listItem}>
-          <Link
-            href="/top/1"
-            className={params?.stories === "top" ? styles.active : styles.link}
-          >
-            Top
-          </Link>
-        </li>
-        <li className={styles.listItem}>
-          <Link
-            href="/new/1"
-            className={params?.stories === "new" ? styles.active : styles.link}
-          >
-            New
-          </Link>
-        </li>
-        <li className={styles.listItem}>
-          <Link
-            href="/ask/1"
-            className={params?.stories === "ask" ? styles.active : styles.link}
-          >
-            Ask
-          </Link>
-        </li>
-        <li className={styles.listItem}>
-          <Link
-            href="/show/1"
-            className={params?.stories === "show" ? styles.active : styles.link}
-          >
-            Show
-          </Link>
-        </li>
-        <li className={styles.listItem}>
-          <Link
-            href="/jobs/1"
-            className={params?.stories === "jobs" ? styles.active : styles.link}
-          >
-            Jobs
-          </Link>
-        </li>
+        {paths.map((path) => (
+          <li key={path} className={styles.listItem}>
+            <Link
+              to="/$stories/$page"
+              params={{ stories: path.toLowerCase(), page: "1" }}
+              className={styles.link}
+            >
+              {path}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   );

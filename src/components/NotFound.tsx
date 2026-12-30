@@ -1,4 +1,4 @@
-import { Link } from "wouter";
+import { Link } from "@tanstack/react-router";
 
 export default function Error() {
   return (
@@ -9,7 +9,7 @@ export default function Error() {
 
       <p>Not Found</p>
 
-      <Link href="/top/1">&lt;&lt; Go back home</Link>
+      <Link to="/">&lt;&lt; Go back home</Link>
     </>
   );
 }

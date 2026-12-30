@@ -1,9 +1,6 @@
-import { Link } from "wouter";
-import NotFound from "../../components/NotFound";
-import Spinner from "../../components/Spinner";
-import useFetch from "../../hooks/use-fetch";
-import Comment from "./Comment";
-import styles from "./Item.module.css";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import Comment from "./-Comment";
+import styles from "./-Item.module.css";
 
 interface Item {
   id: number;
@@ -20,11 +17,16 @@ interface Item {
   comments: Comment[];
 }
 
-export default function Item({ id }: { id: string }) {
-  const { data: item, error } = useFetch<Item>(`/item/${id}`);
+export const Route = createFileRoute("/item/$id")({
+  component: Item,
+  loader: async ({ location }): Promise<Item> => {
+    const res = await fetch(`https://api.hnpwa.com/v0${location.pathname}.json`);
+    return await res.json();
+  },
+});
 
-  if (error) return <NotFound />;
-  if (!item) return <Spinner />;
+function Item() {
+  const item = Route.useLoaderData();
 
   return (
     <article>
@@ -47,7 +49,11 @@ export default function Item({ id }: { id: string }) {
           ) : (
             <p className={styles.meta}>
               {item.points} {item.points === 1 ? "point " : "points "}
-              by <Link href={`/user/${item.user}`}>{item.user}</Link> {item.time_ago}
+              by{" "}
+              <Link to="/user/$id" params={{ id: item.user }}>
+                {item.user}
+              </Link>{" "}
+              {item.time_ago}
             </p>
           )}
         </header>

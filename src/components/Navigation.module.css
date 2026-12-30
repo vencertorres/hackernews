@@ -20,8 +20,7 @@
   text-decoration: none;
 }
 
-.active {
-  composes: link;
+.link[data-status="active"] {
   color: var(--accent);
   border-bottom: 3px solid var(--accent);
 }

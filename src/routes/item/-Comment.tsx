@@ -1,6 +1,6 @@
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Link } from "wouter";
-import styles from "./Comment.module.css";
+import styles from "./-Comment.module.css";
 
 interface Comment {
   id: number;
@@ -28,7 +28,9 @@ function Comment({ comment }: { comment: Comment }) {
   return (
     <article>
       <footer className={styles.meta}>
-        <Link href={`/user/${comment.user}`}>{comment.user}</Link>{" "}
+        <Link to="/user/$id" params={{ id: comment.user }}>
+          {comment.user}
+        </Link>{" "}
         {comment.time_ago}{" "}
         <button type="button" onClick={toggle} className={styles.button}>
           [{isExpanded ? "-" : comment.comments_count + " more"}]
