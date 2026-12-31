@@ -3,7 +3,11 @@ import { STORY_LISTS, type Item, type StoryHit, type StoryPath, type User } from
 
 const FIREBASE = "https://hacker-news.firebaseio.com/v0";
 const ALGOLIA = "https://hn.algolia.com/api/v1";
+
 const PAGE_SIZE = 30;
+const ID_TTL = 60_000;
+
+const idCache = new Map<StoryPath, { ids: number[]; time: number }>();
 
 async function get<T>(url: string): Promise<T> {
   const res = await fetch(url);
@@ -20,8 +24,17 @@ export function getUser(id: string | number) {
   return get<User>(`${FIREBASE}/user/${id}.json`);
 }
 
+async function getStoryIds(path: StoryPath) {
+  const cached = idCache.get(path);
+  if (cached && Date.now() - cached.time < ID_TTL) return cached.ids;
+
+  const ids = await get<number[]>(`${FIREBASE}/${STORY_LISTS[path]}.json`);
+  idCache.set(path, { ids, time: Date.now() });
+  return ids;
+}
+
 export async function getStories(path: StoryPath, page: number) {
-  const allIds = await get<number[]>(`${FIREBASE}/${STORY_LISTS[path]}.json`);
+  const allIds = await getStoryIds(path);
   const start = (page - 1) * PAGE_SIZE;
   const ids = allIds.slice(start, start + PAGE_SIZE);
   const hasMore = allIds.length > start + PAGE_SIZE;
