@@ -10,7 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as StoriesPageRouteImport } from './routes/$stories/$page'
+import { Route as StoriesIndexRouteImport } from './routes/$stories/index'
 import { Route as ItemIdRouteImport } from './routes/item/$id'
 import { Route as UserIdRouteImport } from './routes/user/$id'
 
@@ -19,9 +19,9 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StoriesPageRoute = StoriesPageRouteImport.update({
-  id: '/$stories/$page',
-  path: '/$stories/$page',
+const StoriesIndexRoute = StoriesIndexRouteImport.update({
+  id: '/$stories/',
+  path: '/$stories/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ItemIdRoute = ItemIdRouteImport.update({
@@ -37,36 +37,36 @@ const UserIdRoute = UserIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/$stories/$page': typeof StoriesPageRoute
   '/item/$id': typeof ItemIdRoute
   '/user/$id': typeof UserIdRoute
+  '/$stories/': typeof StoriesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/$stories/$page': typeof StoriesPageRoute
   '/item/$id': typeof ItemIdRoute
   '/user/$id': typeof UserIdRoute
+  '/$stories': typeof StoriesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/$stories/$page': typeof StoriesPageRoute
   '/item/$id': typeof ItemIdRoute
   '/user/$id': typeof UserIdRoute
+  '/$stories/': typeof StoriesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$stories/$page' | '/item/$id' | '/user/$id'
+  fullPaths: '/' | '/item/$id' | '/user/$id' | '/$stories/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$stories/$page' | '/item/$id' | '/user/$id'
-  id: '__root__' | '/' | '/$stories/$page' | '/item/$id' | '/user/$id'
+  to: '/' | '/item/$id' | '/user/$id' | '/$stories'
+  id: '__root__' | '/' | '/item/$id' | '/user/$id' | '/$stories/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  StoriesPageRoute: typeof StoriesPageRoute
   ItemIdRoute: typeof ItemIdRoute
   UserIdRoute: typeof UserIdRoute
+  StoriesIndexRoute: typeof StoriesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -78,11 +78,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$stories/$page': {
-      id: '/$stories/$page'
-      path: '/$stories/$page'
-      fullPath: '/$stories/$page'
-      preLoaderRoute: typeof StoriesPageRouteImport
+    '/$stories/': {
+      id: '/$stories/'
+      path: '/$stories'
+      fullPath: '/$stories/'
+      preLoaderRoute: typeof StoriesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/item/$id': {
@@ -104,9 +104,9 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  StoriesPageRoute: StoriesPageRoute,
   ItemIdRoute: ItemIdRoute,
   UserIdRoute: UserIdRoute,
+  StoriesIndexRoute: StoriesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

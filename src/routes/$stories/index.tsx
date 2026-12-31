@@ -1,24 +1,42 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Link,
+  notFound,
+  stripSearchParams,
+  type SearchSchemaInput,
+} from "@tanstack/react-router";
 import { getKind, getStories } from "../../api/hn";
 import { isStoryPath } from "../../api/types";
 import { timeAgo } from "../../utils/time";
 import { getDomain } from "../../utils/url";
 import styles from "./-Story.module.css";
 
-export const Route = createFileRoute("/$stories/$page")({
+export const Route = createFileRoute("/$stories/")({
   component: StoriesPage,
-  loader: ({ params }) => {
-    const page = Number(params.page);
-    if (!isStoryPath(params.stories) || !Number.isInteger(page) || page < 1) throw notFound();
+  validateSearch: (search: { page?: number } & SearchSchemaInput) => {
+    const page = Number(search.page);
+
+    return {
+      page: Number.isInteger(page) && page > 0 ? page : 1,
+    };
+  },
+  search: {
+    middlewares: [stripSearchParams({ page: 1 })],
+  },
+  loaderDeps: ({ search: { page } }) => ({
+    page,
+  }),
+  loader: ({ params, deps: { page } }) => {
+    if (!isStoryPath(params.stories)) throw notFound();
     return getStories(params.stories, page);
   },
 });
 
 function StoriesPage() {
   const { stories, hasMore } = Route.useLoaderData();
-  const { stories: type, page } = Route.useParams();
+  const { page } = Route.useSearch();
 
-  const start = 1 + (Number(page) - 1) * 30;
+  const start = 1 + (Number(page || 1) - 1) * 30;
 
   return (
     <>
@@ -58,7 +76,7 @@ function StoriesPage() {
       ))}
 
       {hasMore && (
-        <Link to="/$stories/$page" params={{ stories: type, page: String(+page + 1) }}>
+        <Link from={Route.fullPath} search={{ page: page + 1 }}>
           More
         </Link>
       )}
