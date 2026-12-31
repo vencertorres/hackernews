@@ -1,49 +1,39 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import type { CommentItem } from "../../api/types";
+import { timeAgo } from "../../utils/time";
 import styles from "./-Comment.module.css";
 
-interface Comment {
-  id: number;
-  user: string;
-  time: number;
-  time_ago: string;
-  content: string;
-  dead?: boolean;
-  deleted?: boolean;
-  comments_count: number;
-  comments: Comment[];
-}
-
-function Comment({ comment }: { comment: Comment }) {
+function Comment({ comment }: { comment: CommentItem }) {
   const [isExpanded, setIsExpanded] = useState(true);
 
   function toggle() {
     setIsExpanded(!isExpanded);
   }
 
-  if (comment.dead || comment.deleted) {
+  if (!comment.author || !comment.text) {
     return null;
   }
 
   return (
     <article>
       <footer className={styles.meta}>
-        <Link to="/user/$id" params={{ id: comment.user }}>
-          {comment.user}
+        <Link to="/user/$id" params={{ id: comment.author }}>
+          {comment.author}
         </Link>{" "}
-        {comment.time_ago}{" "}
+        {timeAgo(comment.created_at_i)}{" "}
         <button type="button" onClick={toggle} className={styles.button}>
-          [{isExpanded ? "-" : comment.comments_count + " more"}]
+          [{isExpanded ? "-" : comment.children.length + " more"}]
         </button>
       </footer>
 
       {isExpanded && (
         <div>
-          <div dangerouslySetInnerHTML={{ __html: comment.content }} />
+          <div dangerouslySetInnerHTML={{ __html: comment.text }} />
           <div className={styles.comments}>
-            {comment.comments_count > 0 && (
+            {comment.children.length > 0 && (
               <div>
-                {comment.comments.map((comment) => (
+                {comment.children.map((comment) => (
                   <Comment key={comment.id} comment={comment} />
                 ))}
               </div>

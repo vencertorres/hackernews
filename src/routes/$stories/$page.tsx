@@ -1,72 +1,54 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { getKind, getStories } from "../../api/hn";
+import { isStoryPath } from "../../api/types";
+import { timeAgo } from "../../utils/time";
+import { getDomain } from "../../utils/url";
 import styles from "./-Story.module.css";
 
-interface Story {
-  id: number;
-  title: string;
-  points?: number;
-  user: string;
-  time: number;
-  time_ago: string;
-  comments_count: number;
-  type: string;
-  url: string;
-  domain?: string;
-}
-
-const endpoints: Record<string, string> = {
-  top: "news",
-  new: "newest",
-  ask: "ask",
-  show: "show",
-  jobs: "jobs",
-};
-
 export const Route = createFileRoute("/$stories/$page")({
-  component: Stories,
-  loader: async ({ params }): Promise<Story[]> => {
-    const res = await fetch(
-      `https://api.hnpwa.com/v0/${endpoints[params.stories]}/${params.page}.json`,
-    );
-    return await res.json();
+  component: StoriesPage,
+  loader: ({ params }) => {
+    const page = Number(params.page);
+    if (!isStoryPath(params.stories) || !Number.isInteger(page) || page < 1) throw notFound();
+    return getStories(params.stories, page);
   },
 });
 
-function Stories() {
-  const stories = Route.useLoaderData();
-  const { stories: path, page } = Route.useParams();
+function StoriesPage() {
+  const { stories, hasMore } = Route.useLoaderData();
+  const { stories: type, page } = Route.useParams();
 
-  const start = 1 + (+page - 1) * 30;
+  const start = 1 + (Number(page) - 1) * 30;
 
   return (
     <>
       {stories.map((story, index) => (
-        <article key={index} className={styles.story}>
+        <article key={story.objectID} className={styles.story}>
           <h1 className={styles.heading}>
-            {story.domain ? (
+            {story.url ? (
               <>
                 <a href={story.url}>{story.title}</a>{" "}
-                <span className={styles.domain}>({story.domain})</span>
+                <span className={styles.domain}>({getDomain(story.url)})</span>
               </>
             ) : (
-              <Link to="/item/$id" params={{ id: String(story.id) }}>
+              <Link to="/item/$id" params={{ id: String(story.objectID) }}>
                 {story.title}
               </Link>
             )}
           </h1>
 
-          {story.type === "job" ? (
-            <p className={styles.meta}>{story.time_ago}</p>
+          {getKind(story) === "job" ? (
+            <p className={styles.meta}>{timeAgo(story.created_at_i)}</p>
           ) : (
             <p className={styles.meta}>
               {story.points} {story.points === 1 ? "point " : "points "}
               by{" "}
-              <Link to="/user/$id" params={{ id: story.user }}>
-                {story.user}
+              <Link to="/user/$id" params={{ id: story.author }}>
+                {story.author}
               </Link>{" "}
-              {story.time_ago} |{" "}
-              <Link to="/item/$id" params={{ id: String(story.id) }}>
-                {story.comments_count} {story.comments_count === 1 ? "comment" : "comments"}
+              {timeAgo(story.created_at_i)} |{" "}
+              <Link to="/item/$id" params={{ id: String(story.objectID) }}>
+                {story.num_comments} {story.num_comments === 1 ? "comment" : "comments"}
               </Link>
             </p>
           )}
@@ -75,9 +57,11 @@ function Stories() {
         </article>
       ))}
 
-      <Link to="/$stories/$page" params={{ stories: path, page: String(+page + 1) }}>
-        Page {+page + 1} &gt;&gt;
-      </Link>
+      {hasMore && (
+        <Link to="/$stories/$page" params={{ stories: type, page: String(+page + 1) }}>
+          More
+        </Link>
+      )}
     </>
   );
 }

@@ -12,13 +12,5 @@ export const Route = createRootRoute({
       </main>
     </>
   ),
-  errorComponent: () => (
-    <>
-      <Navigation />
-
-      <main>
-        <NotFound />
-      </main>
-    </>
-  ),
+  notFoundComponent: NotFound,
 });

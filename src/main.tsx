@@ -6,7 +6,7 @@ import { createHashHistory, createRouter, RouterProvider } from "@tanstack/react
 import { routeTree } from "./routeTree.gen";
 
 const hashHistory = createHashHistory();
-const router = createRouter({ routeTree, history: hashHistory });
+const router = createRouter({ routeTree, history: hashHistory, defaultStaleTime: 60_000 });
 
 declare module "@tanstack/react-router" {
   interface Register {
