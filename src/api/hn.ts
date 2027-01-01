@@ -33,7 +33,20 @@ async function getStoryIds(path: StoryPath) {
   return ids;
 }
 
+async function getJobs(page: number) {
+  const { hits, nbPages } = await get<{ hits: StoryHit[]; nbPages: number }>(
+    `${ALGOLIA}/search_by_date?tags=job&hitsPerPage=${PAGE_SIZE}&page=${page - 1}`,
+  );
+  const start = (page - 1) * PAGE_SIZE;
+
+  return {
+    stories: hits.map((hit, i) => ({ ...hit, rank: start + i + 1 })),
+    hasMore: page < nbPages,
+  };
+}
+
 export async function getStories(path: StoryPath, page: number) {
+  if (path === "jobs") return getJobs(page);
   const allIds = await getStoryIds(path);
   const start = (page - 1) * PAGE_SIZE;
   const ids = allIds.slice(start, start + PAGE_SIZE);
