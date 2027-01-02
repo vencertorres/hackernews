@@ -1,10 +1,5 @@
-import {
-  createFileRoute,
-  Link,
-  notFound,
-  stripSearchParams,
-  type SearchSchemaInput,
-} from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import * as v from "valibot";
 import { getKind, getStories } from "../../api/hn";
 import { isStoryPath } from "../../api/types";
 import { timeAgo } from "../../utils/time";
@@ -13,19 +8,10 @@ import styles from "./-Story.module.css";
 
 export const Route = createFileRoute("/$stories/")({
   component: StoriesPage,
-  validateSearch: (search: { page?: number } & SearchSchemaInput) => {
-    const page = Number(search.page);
-
-    return {
-      page: Number.isInteger(page) && page > 0 ? page : 1,
-    };
-  },
-  search: {
-    middlewares: [stripSearchParams({ page: 1 })],
-  },
-  loaderDeps: ({ search: { page } }) => ({
-    page,
+  validateSearch: v.object({
+    page: v.optional(v.fallback(v.pipe(v.number(), v.integer(), v.minValue(1)), 1), 1),
   }),
+  loaderDeps: ({ search: { page } }) => ({ page }),
   loader: ({ params, deps: { page } }) => {
     if (!isStoryPath(params.stories)) throw notFound();
     return getStories(params.stories, page);
